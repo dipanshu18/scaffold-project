@@ -36,7 +36,7 @@ GitHub Actions with one aggregate gate, PR/commit rules, root + per-workspace AG
 | `realtime` | Socket.IO on Bun's engine: typed events, room keys, optional Redis adapter, publisher for workers; mounted onto `apps/api` | `api`, `redis`, `logger` |
 | `storage` | S3-compatible objects over Bun's `S3Client`: derived keys, presigned URLs, tenant/record scopes, local MinIO | `logger` |
 | `email` | React Email templates + Mailer: Resend deployed, console locally, memory in tests | `logger` |
-| `ui` | Web component library: Base UI primitives, Tailwind v4 tokens, cva variants, one subpath export per component, conventions contract test | — |
+| `ui` | Web component library: Base UI primitives, Tailwind v4 tokens, cva variants, one subpath export per component, conventions contract test, the `ui-taste` skill | — |
 | `ui-mobile` | React Native kit: Screen frame, Text, Button, Card, Spinner over uniwind tokens, generated exports map, conventions contract, the `mobile-ui` skill | — |
 | `format` | Framework-free display formatting: relative time, day labels, clock times, zone-safe day/week windows | — |
 | `phone` | Parse free text against a region, store E.164, format for display (libphonenumber-js) | — |

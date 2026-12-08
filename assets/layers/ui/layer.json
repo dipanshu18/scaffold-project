@@ -1,14 +1,14 @@
 {
-	"description": "packages/ui — web component library: Base UI primitives, Tailwind v4 tokens, cva variants, one subpath export per component",
+	"description": "packages/ui — web component library: Base UI primitives, Tailwind v4 tokens, cva variants, one subpath export per component, plus the ui-taste skill (motion, interaction and typography rules)",
 	"requires": [],
-	"agentsStack": "- **Web UI**: React 19 + Tailwind v4 + Base UI primitives, cva variants, Phosphor icons (`packages/ui`)",
+	"agentsStack": "- **Web UI**: React 19 + Tailwind v4 + Base UI primitives, cva variants, Phosphor icons (`packages/ui`); motion/interaction rules in `.agents/skills/ui-taste/SKILL.md`",
 	"agentsTree": [
 		{
 			"path": "packages/ui",
 			"comment": "@__SCOPE__/ui — web components (Base UI + Tailwind v4); raw .tsx, one subpath export per component"
 		}
 	],
-	"agentsPatterns": "- **`packages/ui` knows nothing about routing or data.** A component that imports a router or a query client cannot be reused by the next app; links arrive through a `render` prop (`<Button render={<Link to=\"/\" />} />`). Every root carries `data-slot`, every class merge goes through `cn()`, variants are `cva`, primitives are Base UI, icons are Phosphor. The exports map is generated (`bun run --filter @__SCOPE__/ui gen-exports`); `src/conventions.contract.test.ts` and `scripts/exports.contract.test.ts` fail the build when either drifts. Patterns: `packages/ui/AGENTS.md`, `references/web-app.md` (section 7) of the scaffold skill.\n",
+	"agentsPatterns": "- **`packages/ui` knows nothing about routing or data.** A component that imports a router or a query client cannot be reused by the next app; links arrive through a `render` prop (`<Button render={<Link to=\"/\" />} />`). Every root carries `data-slot`, every class merge goes through `cn()`, variants are `cva`, primitives are Base UI, icons are Phosphor. The exports map is generated (`bun run --filter @__SCOPE__/ui gen-exports`); `src/conventions.contract.test.ts` and `scripts/exports.contract.test.ts` fail the build when either drifts. Patterns: `packages/ui/AGENTS.md`, `references/web-app.md` (section 7) of the scaffold skill.\n- **Motion follows `.agents/skills/ui-taste/SKILL.md`.** Overlays animate in *and* out from their trigger (never `scale(0)`), app-UI motion stays ≤300ms with ease-out for enter/exit, only `transform`/`opacity` animate, buttons press to `scale(0.97)`, keyboard selection is instant, and nothing shifts layout. Load the skill before touching any animation, hover/press state, overlay or type styling.\n",
 	"rootPackage": {
 		"workspaces": {
 			"catalogs": {

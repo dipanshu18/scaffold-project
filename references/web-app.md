@@ -313,6 +313,18 @@ class on `<html>` and there is no flash.
 
 The app shell owns page padding; routes render bare content.
 
+**Motion and interaction** follow the `ui-taste` skill the `ui` layer ships
+(`.agents/skills/ui-taste/SKILL.md`, adapted from Emil Kowalski's
+[Agents with taste](https://emilkowal.ski/ui/agents-with-taste)):
+
+- Easing is chosen by what the element does, and durations come from one token set in `packages/ui`.
+- Overlays animate in and out from their trigger (`[data-starting-style]` / `[data-ending-style]`, `--transform-origin`).
+- Only `transform` and `opacity` animate, and buttons press to `scale(0.97)`.
+- Theme switches suppress transitions for one frame.
+- Layout shift stays at 0.
+
+Load it before touching any animation, hover or press state, overlay or type styling.
+
 ## 9. Testing
 
 - Runner: `bun test` (`bun:test`). `bunfig.toml` in the app:
