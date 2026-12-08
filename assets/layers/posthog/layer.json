@@ -1,0 +1,10 @@
+{
+	"description": "PostHog product analytics for the TanStack Start web app: the posthog-tanstack-start skill (PostHog's own integration workflow, v1.29.1) — event plan, client + server capture, identify on login",
+	"requires": [],
+	"presence": ".agents/skills/posthog-tanstack-start/SKILL.md",
+	"agentsPatterns": "- **Analytics goes through PostHog, added with `.agents/skills/posthog-tanstack-start/SKILL.md`.** Follow its steps in order (begin → edit → revise → conclude): plan events before writing code, `PostHogProvider` in the root route for the client, `posthog-node` for server-side capture, and `identify` right after login so client, server and replay events join one person. Install with `bun add`, never the `npm install` its docs show. The project token and host come from runtime config, never hard-coded; analytics must never break a request (capture failures are swallowed, not thrown).\n",
+	"next": [
+		"Run the posthog-tanstack-start skill in apps/web once the app exists (it writes an event plan first)",
+		"Add the PostHog project token + host to the env registry and runtime config"
+	]
+}
