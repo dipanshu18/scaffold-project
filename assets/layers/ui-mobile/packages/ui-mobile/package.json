@@ -1,0 +1,46 @@
+{
+	"name": "@__SCOPE__/ui-mobile",
+	"version": "0.1.0",
+	"private": true,
+	"description": "React Native UI kit: Screen/Text/Button/Card primitives over uniwind Tailwind tokens, one subpath export per component",
+	"type": "module",
+	"exports": {
+		"./styles.css": "./src/styles/global.css",
+		"./lib/utils": "./src/lib/utils.ts",
+		"./button": "./src/components/ui/button.tsx",
+		"./card": "./src/components/ui/card.tsx",
+		"./screen": "./src/components/ui/screen.tsx",
+		"./spinner": "./src/components/ui/spinner.tsx",
+		"./text": "./src/components/ui/text.tsx"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src ./scripts",
+		"lint": "biome lint --write ./src ./scripts",
+		"check": "biome check --error-on-warnings ./src ./scripts",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test",
+		"gen-exports": "bun scripts/gen-exports.ts"
+	},
+	"dependencies": {
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"tailwind-merge": "^3.7.0"
+	},
+	"peerDependencies": {
+		"react": "*",
+		"react-native": "*",
+		"tailwindcss": "*",
+		"uniwind": "*"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"@types/react": "catalog:react",
+		"react": "catalog:react",
+		"react-native": "catalog:mobile",
+		"tailwindcss": "catalog:mobile",
+		"typescript": "catalog:typescript",
+		"uniwind": "catalog:mobile"
+	}
+}

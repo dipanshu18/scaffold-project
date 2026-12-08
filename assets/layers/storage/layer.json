@@ -1,0 +1,30 @@
+{
+	"description": "packages/storage — S3-compatible object storage over Bun's S3Client: derived keys, presigned transfers, typed tenant/record scopes, local MinIO",
+	"requires": ["logger"],
+	"envExample": "\n# ── Object storage (packages/storage) ───────────────────────────────────────\n# Matches docker-compose.yml (`bun run dev:services`); the console is at S3_CONSOLE_PORT.\nS3_ENDPOINT=http://localhost:__S3_PORT__\nS3_BUCKET=files\nS3_REGION=us-east-1\nS3_ACCESS_KEY_ID=minioadmin\nS3_SECRET_ACCESS_KEY=minioadmin\n",
+	"rootPackage": {
+		"scripts": {
+			"dev:services": "docker compose up -d --wait",
+			"dev:services:down": "docker compose down"
+		}
+	},
+	"inserts": [
+		{
+			"file": "turbo.jsonc",
+			"marker": "// scaffold:integration-env",
+			"text": "\"S3_ENDPOINT\",\n\"S3_BUCKET\",\n\"S3_REGION\",\n\"S3_ACCESS_KEY_ID\",\n\"S3_SECRET_ACCESS_KEY\","
+		}
+	],
+	"agentsStack": "- **Object storage**: S3-compatible via Bun's `S3Client` (`packages/storage`; local MinIO in `docker-compose.yml`, see `docs/storage.md`)",
+	"agentsTree": [
+		{
+			"path": "packages/storage",
+			"comment": "@__SCOPE__/storage — S3-compatible bucket, derived keys, presigned URLs, tenant/record scopes"
+		}
+	],
+	"agentsPatterns": "- **Object keys are derived and re-authorized.** `files/{tenant}/{record}/{id}.{ext}` is built by `@__SCOPE__/storage` from validated ids and a closed content-type table; a key sent back by a client is checked with `isKeyUnder` against the caller's re-derived prefix before any read, delete or presign. Failures are `Result`s (`STORAGE_UNAVAILABLE`, provider cause in `detail`); `exists` answers false on an outage because it means \"can I show this file?\". Presigned downloads default to 15 minutes and cap at 7 days. Full notes: `docs/storage.md`.\n",
+	"next": [
+		"`bun run dev:services` starts MinIO (the healthcheck creates the `files` bucket)",
+		"`bun run test:integration` runs the real-MinIO suite"
+	]
+}

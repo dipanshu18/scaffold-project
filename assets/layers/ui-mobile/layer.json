@@ -1,0 +1,34 @@
+{
+	"description": "packages/ui-mobile — React Native component kit: Screen frame, Text, Button, Card and Spinner over uniwind Tailwind tokens, generated exports map, conventions contract, plus the mobile-ui skill",
+	"requires": [],
+	"presence": "packages/ui-mobile/package.json",
+	"rootPackage": {
+		"workspaces": {
+			"catalogs": {
+				"mobile": {
+					"react-native": "0.88.0",
+					"tailwindcss": "^4.2.1",
+					"uniwind": "1.13.0"
+				},
+				"react": {
+					"@types/react": "^19.3.0",
+					"@types/react-dom": "^19.3.0",
+					"react": "19.3.1",
+					"react-dom": "19.3.1"
+				}
+			}
+		}
+	},
+	"agentsStack": "- **Mobile UI**: React Native + uniwind Tailwind tokens (`packages/ui-mobile`; see `.agents/skills/mobile-ui/SKILL.md`)",
+	"agentsTree": [
+		{
+			"path": "packages/ui-mobile",
+			"comment": "@__SCOPE__/ui-mobile — React Native components (Screen/Text/Button/Card) over uniwind tokens"
+		}
+	],
+	"agentsPatterns": "- **Mobile screens render the kit's `Screen` frame and use semantic tokens.** `packages/ui-mobile` owns the page frame, type, buttons and cards; every component accepts `className` and merges it last, styling goes through uniwind utilities backed by `styles/theme.css` (never a raw colour), and the exports map is generated with a contract test. The kit knows nothing about routing or data — navigation is an `onPress` callback. Bottom sheets stay MOUNTED while closed; never `{isOpen ? … : null}`. Full workflow: `.agents/skills/mobile-ui/SKILL.md`.\n",
+	"next": [
+		"Wire uniwind in the Expo app (Metro + Babel + `uniwind-types.d.ts`), then import `@<scope>/ui-mobile/styles.css` once in the root layout",
+		"Add `heroui-native` when a screen needs richer primitives (patterns in `references/mobile.md`)"
+	]
+}

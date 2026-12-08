@@ -1,0 +1,73 @@
+name: CI Timeout Rerun
+
+# Retries a WEDGED CI run once, and only a wedged one.
+#
+# ci.yml walls every step at 9m and every job at 10m, so a hang is bounded — but a hang
+# is a flake, and someone still has to notice and click "Re-run failed jobs". This does
+# that click.
+#
+# The discriminator is DURATION. A job that legitimately takes longer than ~5m is a CI
+# design problem; a failed job that burned >= 8m was therefore wedged, not broken.
+# Anything that failed faster failed for a real reason and stays red — a genuine
+# typecheck or test failure must never be retried into looking green. Re-measure the
+# threshold if your slowest job grows.
+#
+# Both triggers only work from the DEFAULT BRANCH's copy of this file, so it is inert
+# until merged. The run_id input doubles as a manual "retry that run's failed jobs" button.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: CI run id to evaluate and (if wedged) re-run
+        type: string
+        required: true
+
+# Rerunning needs this declared explicitly when the default workflow permission is read.
+permissions:
+  actions: write
+
+concurrency:
+  group: ci-timeout-rerun-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  rerun:
+    name: rerun-on-timeout
+    # run_attempt == 1 is the recursion stop: attempt 2 completing re-fires this event.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+       github.event.workflow_run.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Re-run failed jobs only if one of them hit the wall
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          # 8 minutes: above the legitimate ceiling, below the 9m step wall.
+          HANG_SECONDS: "480"
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" > jobs.json
+          wedged=$(jq -r --argjson t "$HANG_SECONDS" '
+            [ .jobs[]
+              | select(.completed_at != null)
+              | select(.conclusion == "failure" or .conclusion == "cancelled")
+              | select(((.completed_at|fromdateiso8601) - (.started_at|fromdateiso8601)) >= $t)
+              | .name ] | join(", ")' jobs.json)
+          if [ -z "$wedged" ]; then
+            echo "No failed job ran past ${HANG_SECONDS}s — real failure, leaving it red."
+            echo "Run $RUN_ID failed on merit; not retried." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::warning::CI job(s) [$wedged] wedged past the ${HANG_SECONDS}s threshold — re-running failed jobs once."
+          echo "Auto-retried wedged job(s): $wedged" >> "$GITHUB_STEP_SUMMARY"
+          # --failed re-runs the failed jobs (and their dependents, so the aggregate `CI`
+          # job re-reports) as attempt 2 of the SAME run.
+          gh run rerun "$RUN_ID" --failed --repo "$REPO"

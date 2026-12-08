@@ -1,0 +1,10 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*", "scripts/**/*"] },
+	// A `console.log` on a request path is how a bearer token or a customer's data
+	// reaches the deploy log. Log through `createLogger` (src/lib/logger.ts), which is
+	// structured and is the one place allowed to touch the console.
+	"linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+}

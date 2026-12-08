@@ -1,0 +1,42 @@
+services:
+  # Local S3-compatible object storage. Bun's S3Client talks to it path-style, so the
+  # same code runs against MinIO here and against any S3-compatible bucket deployed.
+  minio:
+    # MinIO withdrew its public community images, so this is Chainguard's rebuild from
+    # MinIO source. Its free tier publishes only `latest`, so the image is pinned by
+    # DIGEST: local development and CI must not change underneath you when the tag moves.
+    # Bump it deliberately (`docker pull cgr.dev/chainguard/minio:latest` + the new digest).
+    image: cgr.dev/chainguard/minio@sha256:bd014394a80898e68c149f2311fdf8d5a2c2f3bb2c33b9327ae6d02b4b065ae1
+    container_name: __NAME__-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      # Lets `mc` address this server as `local` with no config file — the healthcheck
+      # below has no shell profile to run `mc alias set` in.
+      MC_HOST_local: http://minioadmin:minioadmin@localhost:9000
+    ports:
+      - "${S3_PORT:-__S3_PORT__}:9000" # S3 API
+      - "${S3_CONSOLE_PORT:-__S3_CONSOLE_PORT__}:9001" # web console (minioadmin / minioadmin)
+    volumes:
+      - __NAME__-minio-data:/data
+    # Healthy means "the bucket this project uses exists". The bucket is created here
+    # rather than by a one-shot container because `docker compose up --wait` treats an
+    # exited container as a failed service — and every `bun run dev` starts the stack that
+    # way. `mc mb -p` is idempotent; `mc ls` keeps the steady state to one cheap call.
+    healthcheck:
+      test: ["CMD-SHELL", "mc ready local && (mc ls local/files >/dev/null 2>&1 || mc mb -p local/files)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    networks:
+      default:
+        # Containers that hand out presigned URLs (the release profile) use
+        # http://minio.localhost:9000: Docker DNS sends them here, while a browser
+        # resolves *.localhost to 127.0.0.1 — so one signed URL works for both.
+        aliases:
+          - minio.localhost
+
+volumes:
+  __NAME__-minio-data:

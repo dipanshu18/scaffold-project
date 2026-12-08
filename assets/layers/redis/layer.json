@@ -1,0 +1,45 @@
+{
+	"description": "packages/redis — local Redis (compose), REDIS_URL, and the ONE place Redis connections are configured (ioredis profiles)",
+	"requires": [],
+	"envExample": "\n# ── Redis (packages/redis) ───────────────────────────────────────────────────\n# Queues, cache and realtime fan-out. Matches docker-compose.yml (`bun run dev:services`).\nREDIS_URL=redis://localhost:__REDIS_PORT__\n",
+	"agentsStack": "- **Redis**: ioredis, configured in one place (`packages/redis`; local Redis via `docker-compose.yml`, see `docs/redis.md`)",
+	"agentsTree": [
+		{
+			"path": "packages/redis",
+			"comment": "@__SCOPE__/redis — the one place a Redis connection is configured (ioredis profiles)"
+		}
+	],
+	"agentsPatterns": "- **Every Redis connection comes from `@__SCOPE__/redis`.** `createRedisClient(profile)` / `redisConnectionOptions(profile)` pick per-use retry behaviour (`queue`, `pubsub`, `cache`) on top of shared options (`family: 0` for IPv6-only private networks). A connection built anywhere else drifts from them, and the drift only shows on the deploy network. `redis-construction.contract.test.ts` fails the build on one. Nothing connects at import time: an ioredis client dials the moment it is constructed and retries forever, so a module-scope client keeps any process that merely imports it alive (a frontend build, a test run). Full notes: `docs/redis.md`.\n",
+	"rootPackage": {
+		"scripts": {
+			"dev:services": "docker compose up -d --wait",
+			"dev:services:down": "docker compose down"
+		}
+	},
+	"inserts": [
+		{
+			"file": "turbo.jsonc",
+			"marker": "// scaffold:integration-env",
+			"text": "\"REDIS_URL\","
+		},
+		{
+			"file": "apps/api/turbo.jsonc",
+			"marker": "// scaffold:env-passthrough",
+			"text": "\"REDIS_URL\","
+		},
+		{
+			"file": "apps/api/src/lib/env.ts",
+			"marker": "// scaffold:env-schema",
+			"text": "/** Read by @__SCOPE__/redis, not through getEnv(); declared here so a deploy without it fails at boot. */\nREDIS_URL: optionalString,"
+		},
+		{
+			"file": "apps/api/src/lib/env.ts",
+			"marker": "// scaffold:env-required-in-deploy",
+			"text": "\"REDIS_URL\","
+		}
+	],
+	"next": [
+		"`bun run dev:services` starts Redis on localhost:__REDIS_PORT__ (with any other local services)",
+		"`bun run test:integration` runs the real-Redis suites"
+	]
+}

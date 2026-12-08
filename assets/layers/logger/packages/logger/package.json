@@ -1,0 +1,23 @@
+{
+	"name": "@__SCOPE__/logger",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Structured JSON-lines logger shared by every server process",
+	"type": "module",
+	"exports": {
+		".": "./src/logger.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

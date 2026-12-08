@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: __NAME__-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: __NAME__
+    ports:
+      - "${POSTGRES_PORT:-__PG_PORT__}:5432"
+    volumes:
+      - __NAME__-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d __NAME__"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  __NAME__-postgres-data:

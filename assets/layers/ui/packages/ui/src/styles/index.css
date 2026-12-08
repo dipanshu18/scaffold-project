@@ -1,0 +1,15 @@
+/*
+ * The whole design system, imported once by each app's own stylesheet:
+ *
+ *   @import "@__SCOPE__/ui/styles";
+ *   @source "../**\/*.{ts,tsx}";
+ *
+ * Order matters: Tailwind and the variants first (base), then the semantic token map
+ * (tokens), then the raw values behind it (theme).
+ */
+@import "./base.css";
+@import "./tokens.css";
+@import "./theme.css";
+
+/* Scan this package's components for class names, wherever the app lives. */
+@source "../**/*.{ts,tsx}";

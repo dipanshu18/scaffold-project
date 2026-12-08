@@ -1,0 +1,16 @@
+{
+	"description": "packages/jobs — BullMQ queue contract: queue names, payload types, enqueue helpers (producers import this; apps/worker processes)",
+	"requires": ["redis", "logger"],
+	"agentsStack": "- **Queues**: BullMQ on Redis, with the contract in `packages/jobs`",
+	"agentsTree": [
+		{
+			"path": "packages/jobs",
+			"comment": "@__SCOPE__/jobs — queue names, payload types and enqueue helpers shared by producers and the worker (the worker owns the processors)"
+		}
+	],
+	"agentsPatterns": "- **Jobs carry ids, not records.** A queue payload names the row to act on; the processor re-reads current state, so a late job acts on the truth rather than a stale snapshot. Job ids are joined with `-` (never BullMQ's reserved `:`) and every component is URI-encoded (`jobId()`), so a namespaced id cannot split a Redis key.\n- **Deduplication is not a deterministic `jobId`.** `Queue.add` with an existing id is a silent no-op forever, so a later repair enqueue reports success and queues nothing; repeatable triggers use `deduplication: { id, keepLastIfActive }` on the queue's ONE enqueue helper instead. Retry policy also lives with the queue (`DEFAULT_RETRY`), never at a call site.\n- **Processors are idempotent, and a permanent failure is `UnrecoverableError`.** Retries and replays re-run the work, so writes are upserts or conditional updates; a provider refusal or validation error is thrown as `UnrecoverableError` (with the reason in the message) so BullMQ stops retrying, while a deliberately skipped action completes as a success. The processing side is `apps/worker` (the worker layer).\n- **Nothing is constructed at import time.** `new Queue()` dials Redis immediately and retries forever, so a module-scope queue keeps any process that merely imports the producer alive. `defineQueue()` builds lazily, `hasJobsConnection()` answers \"can we enqueue?\" without opening anything, and `queue-contract.contract.test.ts` fails the build on a queue outside the lazy getter or a `Worker` anywhere in the package.\n",
+	"next": [
+		"`bun run dev:services` starts Redis on localhost:__REDIS_PORT__ (with any other local services)",
+		"Add the processing side with `--add worker`; the API enqueues, the worker processes"
+	]
+}

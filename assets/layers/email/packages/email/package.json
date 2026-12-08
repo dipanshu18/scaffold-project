@@ -1,0 +1,36 @@
+{
+	"name": "@__SCOPE__/email",
+	"version": "0.1.0",
+	"private": true,
+	"description": "React Email templates and the Mailer: Resend in deployed environments, a console transport locally",
+	"type": "module",
+	"exports": {
+		"./mailer": "./src/mailer.ts",
+		"./transport": "./src/transport.ts",
+		"./transport-choice": "./src/transport-choice.pure.ts",
+		"./transports/memory": "./src/transports/memory.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/logger": "workspace:*",
+		"@__SCOPE__/types": "workspace:*",
+		"@react-email/components": "^1.0.12",
+		"react": "catalog:react",
+		"react-dom": "catalog:react",
+		"resend": "^6.37.0"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"@types/react": "catalog:react",
+		"@types/react-dom": "catalog:react",
+		"typescript": "catalog:typescript"
+	}
+}

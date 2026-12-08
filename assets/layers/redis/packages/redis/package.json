@@ -1,0 +1,28 @@
+{
+	"name": "@__SCOPE__/redis",
+	"version": "0.1.0",
+	"private": true,
+	"description": "The one place a Redis connection is configured: URL, shared options, per-use profiles",
+	"type": "module",
+	"exports": {
+		"./connection": "./src/connection.ts",
+		"./client": "./src/client.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test",
+		"test:integration": "RUN_INTEGRATION=1 bun test"
+	},
+	"dependencies": {
+		"ioredis": "^6.0.0"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

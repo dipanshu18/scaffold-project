@@ -1,0 +1,10 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*"] },
+	// A package a producer imports must never print: an enqueue happens on a request
+	// path, and a stray console line there reaches a deploy log. Logging belongs to the
+	// worker, through @__SCOPE__/logger.
+	"linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+}

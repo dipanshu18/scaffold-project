@@ -1,0 +1,19 @@
+{
+	"description": "apps/worker — internal-only BullMQ service: processors, worker registry, idempotent scheduler, health port, single-binary Dockerfile",
+	"requires": ["jobs", "logger"],
+	"presence": "apps/worker/package.json",
+	"envExample": "\n# ── Worker (apps/worker) ─────────────────────────────────────────────────────\n# Internal-only: no public domain, just a health port. It defaults to __WORKER_PORT__;\n# leave PORT unset in a shared .env.local so it cannot collide with apps/api.\n# PORT=__WORKER_PORT__\n# REDIS_URL comes from packages/redis above. A deployed worker refuses to boot without it.\n",
+	"agentsStack": "- **Worker**: BullMQ processors, registry and scheduler in an internal-only service (`apps/worker`; see `docs/worker.md`)",
+	"agentsTree": [
+		{
+			"path": "apps/worker",
+			"comment": "@__SCOPE__/worker — internal-only BullMQ processors, registry and scheduler; health port only"
+		}
+	],
+	"agentsPatterns": "- **The API enqueues; the worker processes.** A producer imports `@__SCOPE__/jobs`; nothing imports `apps/worker`. Processors receive their collaborators through `deps` (defaulted in production, faked in tests), THROW to retry, return a small summary to succeed, and are idempotent because retries and replays re-run them. A permanent failure is `UnrecoverableError`, a deliberate skip is a success, and logs carry ids/counts only.\n- **Worker concurrency is a pinned decision.** `WORKER_DEFS` gives one entry per queue with a one-line reason for its concurrency and any rate limiter; `toBullMqProcessor` drops BullMQ's token so it cannot replace the processor's injected deps. `startWorkers()` is a no-op without `REDIS_URL` (deploys refuse to boot without it), and `stopWorkers()` drains with `worker.close()` before closing queues and the shared connection. Full design: `docs/worker.md`.\n",
+	"next": [
+		"`bun run dev:services` starts Redis, then `bun run dev` starts the worker alongside every other app",
+		"`curl http://localhost:__WORKER_PORT__/health` answers what this process started",
+		"`bun run --filter @__SCOPE__/worker build` produces the single binary the Dockerfile ships"
+	]
+}

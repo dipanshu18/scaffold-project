@@ -1,0 +1,13 @@
+{
+	"description": "packages/format — framework-free display formatting: relative time, day labels, clock times and zone-safe day/week windows, shared by web, mobile and the server",
+	"requires": [],
+	"agentsStack": "- **Formatting**: framework-free display helpers with an injected clock, zone and locale (`packages/format`)",
+	"agentsTree": [
+		{
+			"path": "packages/format",
+			"comment": "@__SCOPE__/format — relative time, day labels, clock times, zone-safe day windows"
+		}
+	],
+	"agentsPatterns": "- **Labels are rendered at render time from a raw instant, never stored.** Every formatter takes an injected `DisplayContext` (`now`, `timeZone`, `locale`), so a server render and a client hydration agree and tests pin their inputs. Zone and locale are branded through `parseTimeZone`/`parseLocale` (a `Result`, so a bad stored value is handled once at the boundary). Day windows are half-open ISO instants built by calendar arithmetic — never `± 24h`, because a DST day is 23 or 25 hours long. Full notes: `packages/format/AGENTS.md`.\n",
+	"next": ["Use `createDisplayContext({ now, timeZone, locale })` at each app's composition root and pass it down"]
+}

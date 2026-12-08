@@ -1,0 +1,59 @@
+{
+	"description": "packages/db — Drizzle ORM + PostgreSQL: schema, Result-returning services, migrations, seeds, browser-safe ./pure entry",
+	"requires": [],
+	"envExample": "\n# ── Database (packages/db) ──────────────────────────────────────────────────\n# Matches docker-compose.yml (`bun run dev:services`).\nDATABASE_URL=postgres://postgres:postgres@localhost:__PG_PORT__/__NAME__\n",
+	"agentsStack": "- **Database**: Drizzle ORM + PostgreSQL (`packages/db`; local Postgres via `docker-compose.yml`)",
+	"agentsTree": [
+		{
+			"path": "packages/db",
+			"comment": "@__SCOPE__/db — Drizzle + PostgreSQL; ./server (services), ./pure (browser-safe), ./schema, ./migrate"
+		}
+	],
+	"rootPackage": {
+		"scripts": {
+			"dev:services": "docker compose up -d --wait",
+			"dev:services:down": "docker compose down",
+			"db:generate": "bun run --filter @__SCOPE__/db generate",
+			"db:migrate": "dotenv -e .env.local -- bun run --filter @__SCOPE__/db migrate",
+			"db:reset": "dotenv -e .env.local -- bun run --filter @__SCOPE__/db reset",
+			"db:seed:dev": "dotenv -e .env.local -- bun run --filter @__SCOPE__/db seed:dev"
+		},
+		"devDependencies": {
+			"dotenv-cli": "^11.0.0"
+		}
+	},
+	"inserts": [
+		{
+			"file": "turbo.jsonc",
+			"marker": "// scaffold:integration-env",
+			"text": "\"DATABASE_URL\","
+		},
+		{
+			"file": "apps/api/src/main.ts",
+			"marker": "// scaffold:main-preboot",
+			"text": "// `<binary> migrate` is the deploy's pre-step: the migrator ships in the same artifact as the code that needs the schema.\nif (process.argv[2] === \"migrate\") {\n\tawait import(\"@__SCOPE__/db/migrate\");\n\tprocess.exit(process.exitCode ?? 0);\n}"
+		},
+		{
+			"file": "apps/api/Dockerfile",
+			"marker": "# scaffold:dockerfile-runtime",
+			"text": "# The SQL `<binary> migrate` applies, beside the executable (see packages/db/scripts/migrate.ts).\nCOPY packages/db/migrations ./migrations"
+		},
+		{
+			"file": "apps/api/turbo.jsonc",
+			"marker": "// scaffold:env-passthrough",
+			"text": "\"DATABASE_URL\","
+		}
+	],
+	"next": [
+		"`bun run db:generate` — create the first migration from the schema (layers ship schema, never migrations); commit it",
+		"cp .env.example .env.local, then `bun run dev` (starts Postgres, migrates, runs every app)",
+		"`bun run test:integration` runs the real-Postgres suites"
+	],
+	"packageJson": {
+		"apps/api/package.json": {
+			"dependencies": {
+				"@__SCOPE__/db": "workspace:*"
+			}
+		}
+	}
+}

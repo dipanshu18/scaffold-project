@@ -1,0 +1,35 @@
+{
+	"name": "@__SCOPE__/api-client",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Typed client generated from the API's OpenAPI spec",
+	"type": "module",
+	"exports": {
+		"./client": "./src/client.ts",
+		"./query": "./src/query.ts",
+		"./types": "./generated/openapi.d.ts"
+	},
+	"scripts": {
+		"generate": "bun scripts/generate.ts",
+		"fmt": "biome format --write ./src ./scripts",
+		"lint": "biome lint --write ./src ./scripts",
+		"check": "biome check --error-on-warnings ./src ./scripts",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@tanstack/react-query": "^5.107.1",
+		"@types/bun": "catalog:types",
+		"openapi-typescript": "^7.13.0",
+		"typescript": "catalog:typescript"
+	},
+	"peerDependencies": {
+		"@tanstack/react-query": ">=5"
+	},
+	"dependencies": {
+		"openapi-fetch": "^0.17.0",
+		"openapi-react-query": "^0.5.4"
+	}
+}

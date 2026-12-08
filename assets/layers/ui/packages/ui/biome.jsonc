@@ -1,0 +1,29 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*", "scripts/**/*"] },
+	// Tailwind v4 at-rules (`@theme`, `@custom-variant`, `@apply`, `@source`) in src/styles.
+	"css": { "parser": { "tailwindDirectives": true } },
+	"overrides": [
+		{
+			// Components vendored from a registry (`bunx --bun shadcn add …`) keep the
+			// upstream shape, so a re-sync stays a clean diff. Their exemptions live HERE,
+			// scoped to the component folder: never edit vendored code to satisfy the linter,
+			// and never widen these to the whole repo. Code we own (src/lib, src/styles, the
+			// tests) still gets every rule.
+			"includes": ["src/components/ui/**"],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"noLabelWithoutControl": "off",
+						"useFocusableInteractive": "off",
+						"useSemanticElements": "off"
+					},
+					"complexity": { "noExcessiveCognitiveComplexity": "off" },
+					"correctness": { "useExhaustiveDependencies": "off" }
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,65 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true,
+		"defaultBranch": "main"
+	},
+	"files": { "ignoreUnknown": true },
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab",
+		"lineWidth": 120,
+		"indentWidth": 2
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": { "organizeImports": "on" }
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			// The baseline is Biome's recommended preset (the default); everything below tightens it.
+			"correctness": {
+				// `error`, not `warn`: a warning exits 0, so nothing blocks on it and violations
+				// accumulate silently. Suppress a deliberate mount-only effect with an inline
+				// `biome-ignore` that states WHY.
+				"useExhaustiveDependencies": "error"
+			},
+			"suspicious": {
+				// Never use `any` — type everything. An unavoidable case takes a
+				// `// biome-ignore lint/suspicious/noExplicitAny: <reason>` on that line.
+				"noExplicitAny": "error"
+			},
+			"style": {
+				"useFilenamingConvention": "error",
+				"noParameterAssign": "error",
+				"useAsConstAssertion": "error",
+				"useDefaultParameterLast": "error",
+				"useEnumInitializers": "error",
+				"useSingleVarDeclarator": "error",
+				"useNumberNamespace": "error",
+				"noInferrableTypes": "error",
+				"noUselessElse": "error"
+			},
+			"complexity": {
+				// `error` at the default max of 15. The remedy is never a suppression: extract
+				// the decision logic into a tested `{name}.pure.ts` sibling. Vendored code turns
+				// this off through a scoped `overrides` block in its own package config rather
+				// than being edited in place.
+				"noExcessiveCognitiveComplexity": "error"
+			}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double",
+			"trailingCommas": "es5",
+			"semicolons": "always"
+		}
+	},
+	"json": { "formatter": { "enabled": true } }
+}

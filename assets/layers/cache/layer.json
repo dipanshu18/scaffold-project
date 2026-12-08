@@ -1,0 +1,15 @@
+{
+	"description": "packages/cache — cache-aside helpers over Redis: namespaced keys, TTL policy, a remember() that never fails the caller",
+	"requires": ["redis", "logger"],
+	"agentsStack": "- **Cache**: cache-aside helpers over Redis (`packages/cache`; see `docs/cache.md`)",
+	"agentsTree": [
+		{
+			"path": "packages/cache",
+			"comment": "@__SCOPE__/cache — cache-aside helpers; optional by contract, never fails a caller"
+		}
+	],
+	"agentsPatterns": "- **A cache is optional by contract.** `createCache` swallows store failures (warn, then miss or resolve) so an unreachable Redis degrades to the loader; only `load` failures propagate. Keys come from `cache.key(ids…)` (namespace + validated ids) and every entry has a TTL (`resolveTtl`: default 60 s, capped at a day). Never invalidate by pattern. Full notes: `docs/cache.md`.\n",
+	"next": [
+		"Build the cache once at the composition root: `const store = createRedisClient(\"cache\"); const cache = store ? createCache({ store, namespace, logger }) : null`"
+	]
+}

@@ -1,0 +1,72 @@
+/*
+ * The RAW values behind the semantic tokens (tokens.css). This file is the brand: change
+ * the palette here and every component follows. DESIGN.md at the repo root documents the
+ * intent behind each value — keep the two in step.
+ *
+ * `.light` repeats the light set as a CLASS so a subtree can pin itself to light inside a
+ * dark document (a printable sheet, an embedded preview).
+ *
+ * The neutral starting palette is deliberately brandless: replace `--primary` (and its
+ * foreground) with the product's accent first, then check contrast in both themes.
+ */
+:root,
+.light {
+	--font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+	--radius: 0.625rem;
+
+	--background: oklch(1 0 0);
+	--foreground: oklch(0.145 0 0);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.145 0 0);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.145 0 0);
+	--primary: oklch(0.205 0 0);
+	--primary-foreground: oklch(0.985 0 0);
+	--secondary: oklch(0.97 0 0);
+	--secondary-foreground: oklch(0.205 0 0);
+	--muted: oklch(0.97 0 0);
+	--muted-foreground: oklch(0.52 0 0);
+	--accent: oklch(0.97 0 0);
+	--accent-foreground: oklch(0.205 0 0);
+	--destructive: oklch(0.577 0.245 27.325);
+	--destructive-foreground: oklch(0.52 0.2 27.3);
+	--success: oklch(0.723 0.17 152.5);
+	--success-foreground: oklch(0.52 0.15 152.5);
+	--warning: oklch(0.792 0.157 74);
+	--warning-foreground: oklch(0.55 0.13 66);
+	--info: oklch(0.62 0.19 256);
+	--info-foreground: oklch(0.52 0.19 256);
+	--border: oklch(0.922 0 0);
+	--input: oklch(0.922 0 0);
+	--ring: oklch(0.708 0 0);
+}
+
+.dark {
+	--background: oklch(0.145 0 0);
+	--foreground: oklch(0.985 0 0);
+	--card: oklch(0.205 0 0);
+	--card-foreground: oklch(0.985 0 0);
+	--popover: oklch(0.205 0 0);
+	--popover-foreground: oklch(0.985 0 0);
+	--primary: oklch(0.922 0 0);
+	--primary-foreground: oklch(0.205 0 0);
+	--secondary: oklch(0.269 0 0);
+	--secondary-foreground: oklch(0.985 0 0);
+	--muted: oklch(0.269 0 0);
+	--muted-foreground: oklch(0.708 0 0);
+	--accent: oklch(0.269 0 0);
+	--accent-foreground: oklch(0.985 0 0);
+	--destructive: oklch(0.704 0.191 22.216);
+	--destructive-foreground: oklch(0.78 0.17 22);
+	--success: oklch(0.75 0.17 152.5);
+	--success-foreground: oklch(0.8 0.16 152.5);
+	--warning: oklch(0.81 0.157 74);
+	--warning-foreground: oklch(0.82 0.14 74);
+	--info: oklch(0.68 0.19 256);
+	--info-foreground: oklch(0.72 0.16 256);
+	--border: oklch(1 0 0 / 10%);
+	--input: oklch(1 0 0 / 15%);
+	--ring: oklch(0.556 0 0);
+}

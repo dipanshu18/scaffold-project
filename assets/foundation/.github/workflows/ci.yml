@@ -1,0 +1,133 @@
+name: CI
+
+# CI is the MERGE gate. The aggregate `CI` job at the bottom is the ONE check to mark
+# required in the branch ruleset, so nothing reaches main without a green run here.
+#
+# There is deliberately NO `push: [main]`. A merge to main is by definition a commit
+# whose content already passed CI on the PR, so re-running the same jobs proves
+# nothing. Add a `push:` trigger only for a branch a deploy platform gates on.
+#
+# DRAFT PRs run nothing — but the decision is made by the `gate` job from the PR's
+# LIVE draft state, never from the event payload. A PR opened as a draft and marked
+# ready seconds later fires `opened` (payload draft=true) and `ready_for_review`
+# (draft=false) into the same concurrency group; if the draft run wins, nothing runs.
+# A genuine draft gets a RED `CI` ("PR is a draft"), never a skipped one: GitHub
+# counts a skipped required check as passing.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      run: ${{ steps.draft.outputs.run }}
+    steps:
+      - id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          draft=$(gh api "repos/$REPO/pulls/$PR" --jq '.draft')
+          echo "PR #$PR live draft state: $draft"
+          if [ "$draft" = "false" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # The four turbo-wide tasks, one runner each, so a PR sees every failure at once.
+  tasks:
+    name: ${{ matrix.task }}
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # --concurrency=100% caps turbo at one task per vCPU; turbo.jsonc's global
+          # value is sized for `dev`'s persistent tasks. `typecheck` is the one cached
+          # turbo task, so it alone keeps a turbo cache.
+          - task: typecheck
+            run: bun run typecheck -- --concurrency=100%
+            turbo-cache-scope: typecheck
+          # `biome ci` is the whole-repo gate. The per-package `check` scripts only see
+          # each package's own paths, so root scripts/, config files and packages with
+          # no `check` script are invisible to them — and a `--no-verify` commit skips
+          # the pre-commit hook entirely. --error-on-warnings makes a warning fail it.
+          - task: check
+            run: bun run check -- --concurrency=100% && bunx biome ci --error-on-warnings .
+            turbo-cache-scope: ""
+          - task: test
+            run: bun run test -- --concurrency=100%
+            turbo-cache-scope: ""
+          # `turbo typecheck` is no-emit; `build` catches bundler and emit breaks it misses.
+          - task: build
+            run: bun run build -- --concurrency=100%
+            turbo-cache-scope: ""
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          turbo-cache-scope: ${{ matrix.turbo-cache-scope }}
+      - run: ${{ matrix.run }}
+        timeout-minutes: 9
+
+      # Dumps the process tree before the job dies — see the action for why.
+      - uses: ./.github/actions/hang-diagnostics
+        if: failure()
+
+  # Layer CI jobs land here (scaffold.ts adds each one to the aggregate gate's `needs`).
+  # scaffold:ci-jobs
+
+  # Aggregate gate — the ONE check to mark required in the branch ruleset. Requiring
+  # individual jobs by name means every job added here also needs a ruleset edit (and
+  # a job REMOVED that way blocks merges forever, since a required check that never
+  # reports sits pending). EVERY job above must appear in `needs` — one left out runs
+  # but gates nothing.
+  ci:
+    # Case-sensitive: this is the exact context the branch ruleset requires.
+    name: CI
+    # `always()` with NO other condition: this job must report on every run. Skipped
+    # would read as passing to the ruleset, so a draft fails it explicitly below.
+    if: always()
+    needs: [gate, tasks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fail unless every job succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          # `skipped` counts as a failure too: a job skipped by an `if:` guard has not
+          # proven anything, so it must never pass the gate silently.
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+          GATE_RUN: ${{ needs.gate.outputs.run }}
+        run: |
+          echo "$RESULTS"
+          if [ "$GATE_RUN" = "false" ]; then
+            echo "::error::PR is a draft, so CI did not run. Mark it ready for review to run CI."
+            exit 1
+          fi
+          if [ "$FAILED" = "true" ]; then
+            echo "::error::One or more CI jobs did not succeed"
+            exit 1
+          fi
+          echo "All CI jobs succeeded"

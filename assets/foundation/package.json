@@ -1,0 +1,48 @@
+{
+	"name": "@__SCOPE__/source",
+	"version": "0.1.0",
+	"type": "module",
+	"private": true,
+	"packageManager": "bun@__BUN_VERSION__",
+	"scripts": {
+		"postinstall": "git rev-parse --git-dir > /dev/null 2>&1 && prek install || true",
+		"dev": "bun scripts/dev.ts",
+		"build": "turbo build",
+		"typecheck": "turbo typecheck typecheck:scripts",
+		"typecheck:scripts": "bun --bun tsc --noEmit -p tsconfig.json",
+		"check": "turbo check",
+		"lint": "turbo lint",
+		"fmt": "turbo fmt",
+		"test": "turbo test test:scripts",
+		"test:scripts": "bun test ./scripts",
+		"test:integration": "RUN_INTEGRATION=1 turbo test:integration",
+		"verify": "bun run check && bunx biome ci --error-on-warnings . && bun run typecheck && bun run test",
+		"nuke": "rm -rf node_modules ./apps/*/node_modules ./packages/*/node_modules && bun install --no-cache -f"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@j178/prek": "^__V_PREK__",
+		"@types/bun": "catalog:types",
+		"turbo": "^__V_TURBO__",
+		"typescript": "catalog:typescript"
+	},
+	"workspaces": {
+		"packages": [
+			"apps/*",
+			"packages/*"
+		],
+		"catalogs": {
+			"general": {
+				"@biomejs/biome": "__V_BIOME__",
+				"zod": "^__V_ZOD__"
+			},
+			"types": {
+				"@types/bun": "^__V_TYPES_BUN__"
+			},
+			"typescript": {
+				"typescript": "^__V_TYPESCRIPT__"
+			}
+		}
+	}
+}

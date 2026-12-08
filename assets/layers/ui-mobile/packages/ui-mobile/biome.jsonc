@@ -1,0 +1,8 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*", "scripts/**/*"] },
+	// Tailwind v4 directives in src/styles.
+	"css": { "parser": { "tailwindDirectives": true } }
+}

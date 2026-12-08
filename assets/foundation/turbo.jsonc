@@ -1,0 +1,53 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	// Sized for `dev`, which fans out one PERSISTENT task per app/package that has a
+	// `dev` script — turbo refuses to start if concurrency is below that count. It is
+	// NOT a sensible width for one-shot tasks, so CI passes `--concurrency=100%` (one
+	// process per core) per job instead of lowering this and breaking `dev`.
+	"concurrency": "20",
+	// Turbo runs tasks in STRICT env mode: a variable not listed here (or in a task's
+	// `passThroughEnv`, usually in the owning app's own turbo.jsonc) never reaches the
+	// process. Keep this list short and non-secret; scope app vars per app.
+	"globalPassThroughEnv": ["NODE_ENV", "CI"],
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"cache": false,
+			"outputs": ["dist/**", ".output/**"]
+		},
+		"dev": { "persistent": true, "cache": false },
+		// The ONE cached task. `outputs: []` means the cache entry is just the exit
+		// code + logs, so it stays tiny.
+		//
+		// `dependsOn: ["^typecheck"]` is LOAD-BEARING, not stylistic: turbo does not fold
+		// an internal dependency's file contents into a task hash unless a task edge
+		// connects them. Without it, editing packages/db leaves an app's typecheck hash
+		// unchanged and the cache serves a stale PASS for code that no longer compiles.
+		// Never enable caching on a task without the edge.
+		"typecheck": { "dependsOn": ["^typecheck"], "outputs": [] },
+		"lint": { "cache": false, "outputs": [] },
+		"fmt": { "cache": false, "outputs": [] },
+		"check": { "cache": false, "outputs": [] },
+		// Tests are never cached: a suite that touches a database, a clock or the
+		// network would report a stale PASS on a cache hit.
+		"test": { "cache": false, "outputs": [] },
+		// Suites that need real infrastructure (a database, Redis, object storage). Each
+		// package gates them on RUN_INTEGRATION=1 and exposes them as `test:integration`;
+		// `bun run test:integration` runs them all against the services in
+		// docker-compose.yml. Strict env mode: every variable they need is listed here —
+		// layers add theirs above the marker.
+		"test:integration": {
+			"cache": false,
+			"outputs": [],
+			"passThroughEnv": [
+				// scaffold:integration-env
+				"RUN_INTEGRATION"
+			]
+		},
+		// Root `scripts/` tests (repo-wide contract tests such as lint-gates). A root
+		// task, so `bun run test` (`turbo test test:scripts`) picks it up in CI.
+		"//#test:scripts": { "cache": false, "outputs": [] },
+		// Root `scripts/` are code too: the guard scripts and contract tests are typechecked.
+		"//#typecheck:scripts": { "cache": false, "outputs": [] }
+	}
+}

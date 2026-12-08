@@ -1,0 +1,39 @@
+  # Proves every migration applies to a FRESH database, that the schema and the
+  # committed migrations agree (regenerating must produce no diff), and that the
+  # services behave against real PostgreSQL.
+  migrations:
+    name: migrations
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: bun run --filter @__SCOPE__/db migrate
+        timeout-minutes: 9
+      # Drift guard: regenerating from the schema must produce NO new migration.
+      - run: bun run --filter @__SCOPE__/db generate
+        timeout-minutes: 9
+      - run: git diff --exit-code packages/db/migrations
+        timeout-minutes: 9
+      - run: bun run --filter @__SCOPE__/db test:integration
+        timeout-minutes: 9
+      - uses: ./.github/actions/hang-diagnostics
+        if: failure()

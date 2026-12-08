@@ -1,0 +1,19 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	"tasks": {
+		// Turbo's strict env mode drops every variable not listed here. A new variable
+		// in src/lib/env.ts must be added to this list AND to the root .env.example.
+		"dev": {
+			"persistent": true,
+			"cache": false,
+			"passThroughEnv": [
+				// scaffold:env-passthrough
+				"PORT",
+				"DEPLOYMENT_ENVIRONMENT",
+				"CORS_ORIGINS",
+				"LOG_LEVEL"
+			]
+		}
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*"] },
+	// Runs in browsers, React Native and servers alike: it has no console to write to.
+	"linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+}

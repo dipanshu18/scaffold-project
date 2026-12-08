@@ -1,0 +1,39 @@
+# prek installs only the pre-commit shim unless told otherwise, so without this
+# every `stages: [pre-push]` hook below never runs. Already-cloned checkouts pick
+# this up on the next `bun install` (postinstall runs `prek install`).
+default_install_hook_types: [pre-commit, pre-push]
+
+repos:
+  - repo: local
+    hooks:
+      # Staged files only, with autofix + re-stage. Fast enough to never be skipped.
+      - id: biome-check
+        name: biome check
+        language: system
+        entry: sh -c 'export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; exec bun run scripts/pre-commit-biome.ts'
+        pass_filenames: false
+        stages: [pre-commit]
+
+      # Before anything slow: the wrong Bun makes every later hook (and CI) disagree.
+      - id: bun-version
+        name: bun version matches packageManager
+        language: system
+        entry: sh -c 'export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; exec bun scripts/check-bun-version.ts'
+        pass_filenames: false
+        stages: [pre-push]
+
+      # Whole repo, not just staged files: a biome upgrade that newly flags an
+      # untouched file is invisible to the pre-commit hook.
+      - id: biome-ci
+        name: biome ci (whole repo)
+        language: system
+        entry: sh -c 'export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; exec bunx biome ci --error-on-warnings .'
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: typecheck
+        name: typecheck
+        language: system
+        entry: sh -c 'export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"; exec bun run typecheck'
+        pass_filenames: false
+        stages: [pre-push]

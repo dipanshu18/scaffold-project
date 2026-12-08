@@ -1,0 +1,7 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*"] },
+	"linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+}

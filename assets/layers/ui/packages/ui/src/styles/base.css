@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Bind `dark:` to the `.dark` CLASS, not to the OS preference.
+ *
+ * Tailwind v4 defaults `dark:` to `@media (prefers-color-scheme: dark)`, while the theme
+ * is class-based: theme.css styles `.dark { --background: … }` and the app puts that class
+ * on <html> from the user's stored preference. Left decoupled, every `dark:` utility keys
+ * off the OPERATING SYSTEM while the tokens beside it key off the app's setting — a dark
+ * OS with the app in light mode paints dark utility overrides onto light surfaces.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	html {
+		@apply font-sans;
+	}
+
+	body {
+		@apply bg-background text-foreground antialiased;
+	}
+
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+}

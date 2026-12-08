@@ -1,0 +1,18 @@
+/*
+ * Semantic tokens. Components name these, never a raw colour, so re-branding an app is
+ * one file rather than a search for `#f29627`.
+ *
+ * uniwind compiles Tailwind utilities against these `@theme` entries, so
+ * `bg-background`, `text-muted-foreground` and `border-border` exist as soon as the
+ * app imports `@scope/ui-mobile/styles.css`.
+ */
+@theme {
+	--color-background: oklch(100% 0 0);
+	--color-foreground: oklch(18% 0.01 260);
+	--color-muted: oklch(96% 0.004 260);
+	--color-muted-foreground: oklch(52% 0.01 260);
+	--color-primary: oklch(72% 0.16 72);
+	--color-primary-foreground: oklch(20% 0.03 72);
+	--color-danger: oklch(58% 0.2 25);
+	--color-border: oklch(0% 0 0 / 0.12);
+}

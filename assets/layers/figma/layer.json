@@ -1,0 +1,7 @@
+{
+	"description": "Figma MCP wiring: a project-scope .mcp.json plus the figma-mcp skill for implementing frames with the project's own components",
+	"requires": [],
+	"presence": ".agents/skills/figma-mcp/SKILL.md",
+	"agentsPatterns": "- **Figma is design intent, not code.** Use the remote Figma MCP server (`.mcp.json`) with a frame/layer link, read `get_design_context` + `get_screenshot` before coding, and rebuild the result with the project's own components and tokens rather than pasting generated markup. Workflow and troubleshooting: `.agents/skills/figma-mcp/SKILL.md`.\n",
+	"next": ["Authenticate the Figma MCP server once per client (`/mcp` → figma → Authenticate)"]
+}

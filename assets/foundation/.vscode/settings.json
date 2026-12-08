@@ -1,0 +1,34 @@
+{
+	"npm.packageManager": "bun",
+	"npm.scriptRunner": "bun",
+	"typescript.tsserver.nodePath": "bun",
+	"editor.formatOnSave": true,
+	"editor.formatOnPaste": true,
+	"editor.codeActionsOnSave": {
+		"source.fixAll.biome": "explicit",
+		"source.organizeImports.biome": "explicit"
+	},
+	"biome.requireConfiguration": true,
+	"[javascript]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[typescript]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[javascriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[typescriptreact]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[jsonc]": { "editor.defaultFormatter": "biomejs.biome" },
+	"[css]": { "editor.defaultFormatter": "biomejs.biome" },
+	"files.readonlyExclude": { "**/routeTree.gen.ts": true },
+	"search.exclude": {
+		"**/node_modules": true,
+		"**/dist": true,
+		"**/.output": true,
+		"**/.turbo": true,
+		"**/routeTree.gen.ts": true,
+		"bun.lock": true
+	},
+	"files.watcherExclude": {
+		"**/node_modules/**": true,
+		"**/dist/**": true,
+		"**/.output/**": true,
+		"**/.turbo/**": true,
+		"**/coverage/**": true
+	}
+}

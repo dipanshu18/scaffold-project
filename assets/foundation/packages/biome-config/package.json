@@ -1,0 +1,15 @@
+{
+	"name": "@__SCOPE__/biome-config",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Shared Biome configuration",
+	"exports": {
+		"./root.jsonc": "./root.jsonc"
+	},
+	"files": [
+		"root.jsonc"
+	],
+	"peerDependencies": {
+		"@biomejs/biome": "catalog:general"
+	}
+}

@@ -1,0 +1,34 @@
+name: Hang diagnostics
+description: >-
+  Dump what is still running after a failed or timed-out step. CI has hung twice with
+  turbo alive but silent; the runner only reveals the culprit at job cleanup ("Terminate
+  orphan process: … (bun) … (node)"), which is far too late and names no command. Run
+  this as an `if: failure()` step BEFORE the job dies so the process tree — and the
+  actual child command that outlived its parent — lands in the run summary.
+
+runs:
+  using: composite
+  steps:
+    - name: Dump running processes
+      shell: bash
+      # Every probe is `timeout`-wrapped and `|| true`: diagnostics that hang or fail
+      # would defeat their own purpose, and this step runs in the ~1 minute between the
+      # step wall (9m) and the job wall (10m).
+      run: |
+        {
+          echo "### Hang diagnostics"
+          echo ""
+          echo '```'
+          echo "--- uptime / load ---"
+          uptime || true
+          echo ""
+          echo "--- process tree (the child still alive here is the culprit) ---"
+          timeout 20 ps -efH || timeout 20 ps -ef || true
+          echo ""
+          echo "--- turbo daemon ---"
+          timeout 20 bun x turbo daemon status 2>&1 || true
+          echo ""
+          echo "--- open sockets (a client stuck retrying a connection shows here) ---"
+          timeout 20 ss -tan 2>/dev/null | head -50 || true
+          echo '```'
+        } | tee -a "$GITHUB_STEP_SUMMARY"

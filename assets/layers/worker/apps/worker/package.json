@@ -1,0 +1,30 @@
+{
+	"name": "@__SCOPE__/worker",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "bun --watch src/main.ts",
+		"start": "bun src/main.ts",
+		"build": "bun build src/main.ts --compile --minify-syntax --minify-whitespace --sourcemap --outfile dist/worker",
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/jobs": "workspace:*",
+		"@__SCOPE__/logger": "workspace:*",
+		"@__SCOPE__/redis": "workspace:*",
+		"@__SCOPE__/types": "workspace:*",
+		"bullmq": "^6.7.0",
+		"zod": "catalog:general"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

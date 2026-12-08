@@ -1,0 +1,27 @@
+{
+	"description": "packages/ui — web component library: Base UI primitives, Tailwind v4 tokens, cva variants, one subpath export per component",
+	"requires": [],
+	"agentsStack": "- **Web UI**: React 19 + Tailwind v4 + Base UI primitives, cva variants, Phosphor icons (`packages/ui`)",
+	"agentsTree": [
+		{
+			"path": "packages/ui",
+			"comment": "@__SCOPE__/ui — web components (Base UI + Tailwind v4); raw .tsx, one subpath export per component"
+		}
+	],
+	"agentsPatterns": "- **`packages/ui` knows nothing about routing or data.** A component that imports a router or a query client cannot be reused by the next app; links arrive through a `render` prop (`<Button render={<Link to=\"/\" />} />`). Every root carries `data-slot`, every class merge goes through `cn()`, variants are `cva`, primitives are Base UI, icons are Phosphor. The exports map is generated (`bun run --filter @__SCOPE__/ui gen-exports`); `src/conventions.contract.test.ts` and `scripts/exports.contract.test.ts` fail the build when either drifts. Patterns: `packages/ui/AGENTS.md`, `references/web-app.md` (section 7) of the scaffold skill.\n",
+	"rootPackage": {
+		"workspaces": {
+			"catalogs": {
+				"react": {
+					"@types/react": "^19.3.0",
+					"@types/react-dom": "^19.3.0",
+					"react": "19.3.1",
+					"react-dom": "19.3.1"
+				},
+				"tailwind": {
+					"tailwindcss": "^4.3.5"
+				}
+			}
+		}
+	}
+}

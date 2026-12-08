@@ -1,0 +1,10 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	// The rules live in ONE place, packages/biome-config. Each workspace has its own
+	// biome.jsonc with `"extends": "//"` (this file) and a `files.includes` naming what
+	// it owns. Do NOT set `files.includes` here: on the ROOT config it changes which
+	// files the root claims and pulls in everything the per-package configs deliberately
+	// leave out. Scope a root-level exception as an `overrides` entry instead.
+	"extends": ["./packages/biome-config/root.jsonc"],
+	"root": true
+}

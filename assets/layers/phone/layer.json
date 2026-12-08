@@ -1,0 +1,13 @@
+{
+	"description": "packages/phone — parse free-text phone numbers against a region, store E.164, format for display (libphonenumber-js)",
+	"requires": [],
+	"agentsStack": "- **Phone numbers**: parse/format with `libphonenumber-js`; store E.164 only (`packages/phone`)",
+	"agentsTree": [
+		{
+			"path": "packages/phone",
+			"comment": "@__SCOPE__/phone — E.164 storage, display formatting; never guesses a region"
+		}
+	],
+	"agentsPatterns": "- **A phone number is stored as E.164 and nothing else.** `toE164(raw, { defaultCountry })` parses free text and returns `null` rather than throwing; a national number is read against the caller's explicit region, never the server's. Display labels come from `formatPhone`, and a legacy CRM's national-digit search form from `nationalDigits` — never as an identity key. The module is pure and browser-safe. Full notes: `packages/phone/AGENTS.md`.\n",
+	"next": ["Pass the user's or business's country as `defaultCountry` wherever a phone number is entered"]
+}

@@ -1,0 +1,30 @@
+{
+	"name": "@__SCOPE__/jobs",
+	"version": "0.1.0",
+	"private": true,
+	"description": "BullMQ queue contract: queue names, payload types and enqueue helpers shared by producers and the worker",
+	"type": "module",
+	"exports": {
+		"./connection": "./src/connection.ts",
+		"./queues": "./src/queues.ts",
+		"./report-sweep": "./src/report-sweep.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test",
+		"test:integration": "RUN_INTEGRATION=1 bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/redis": "workspace:*",
+		"bullmq": "^6.7.0"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

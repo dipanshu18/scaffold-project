@@ -1,0 +1,32 @@
+{
+	"name": "@__SCOPE__/format",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Framework-free display formatting (relative time, local days, day/time labels) shared by web, mobile and server",
+	"type": "module",
+	"exports": {
+		"./display-context": "./src/display-context.ts",
+		"./instant": "./src/instant.ts",
+		"./zoned-time": "./src/zoned-time.ts",
+		"./local-day": "./src/local-day.ts",
+		"./clock": "./src/clock.ts",
+		"./relative-time": "./src/relative-time.ts",
+		"./day-time": "./src/day-time.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/types": "workspace:*"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

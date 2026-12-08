@@ -1,0 +1,21 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: __NAME__-redis
+    restart: unless-stopped
+    # noeviction: BullMQ stores jobs as ordinary keys, and an eviction policy would
+    # silently delete queued work under memory pressure. Cache entries all carry a TTL,
+    # so they expire on their own (docs/redis.md).
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-__REDIS_PORT__}:6379"
+    volumes:
+      - __NAME__-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  __NAME__-redis-data:

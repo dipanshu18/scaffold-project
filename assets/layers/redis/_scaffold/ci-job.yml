@@ -1,0 +1,29 @@
+  # Runs every `test:integration` suite against a real Redis: queues (dedup, job ids,
+  # a real worker processing a real job), the cache, and Socket.IO fan-out across two
+  # servers. Suites that also need PostgreSQL skip themselves here (no DATABASE_URL);
+  # the layer that owns them runs them in its own job.
+  redis-integration:
+    name: redis-integration
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: bun run test:integration -- --concurrency=100%
+        timeout-minutes: 9
+      - uses: ./.github/actions/hang-diagnostics
+        if: failure()

@@ -1,0 +1,31 @@
+{
+	"name": "@__SCOPE__/cache",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Cache-aside helpers over Redis: typed reads, best-effort writes, and a remember() that never fails the caller",
+	"type": "module",
+	"exports": {
+		"./cache": "./src/cache.ts",
+		"./keys": "./src/keys.pure.ts",
+		"./ttl": "./src/ttl.pure.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test",
+		"test:integration": "RUN_INTEGRATION=1 bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/logger": "workspace:*",
+		"@__SCOPE__/redis": "workspace:*",
+		"@__SCOPE__/types": "workspace:*"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

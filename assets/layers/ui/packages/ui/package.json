@@ -1,0 +1,63 @@
+{
+	"name": "@__SCOPE__/ui",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Web component library: Base UI primitives, Tailwind v4 tokens, cva variants",
+	"type": "module",
+	"exports": {
+		"./styles": "./src/styles/index.css",
+		"./styles/base": "./src/styles/base.css",
+		"./styles/theme": "./src/styles/theme.css",
+		"./styles/tokens": "./src/styles/tokens.css",
+		"./lib/utils": "./src/lib/utils.ts",
+		"./badge": "./src/components/ui/badge.tsx",
+		"./button": "./src/components/ui/button.tsx",
+		"./card": "./src/components/ui/card.tsx",
+		"./data-table": "./src/components/ui/data-table.tsx",
+		"./dialog": "./src/components/ui/dialog.tsx",
+		"./empty": "./src/components/ui/empty.tsx",
+		"./field": "./src/components/ui/field.tsx",
+		"./input": "./src/components/ui/input.tsx",
+		"./label": "./src/components/ui/label.tsx",
+		"./page-header": "./src/components/ui/page-header.tsx",
+		"./skeleton": "./src/components/ui/skeleton.tsx",
+		"./sonner": "./src/components/ui/sonner.tsx",
+		"./spinner": "./src/components/ui/spinner.tsx",
+		"./table": "./src/components/ui/table.tsx",
+		"./textarea": "./src/components/ui/textarea.tsx"
+	},
+	"scripts": {
+		"gen-exports": "bun scripts/gen-exports.ts",
+		"fmt": "biome format --write ./src ./scripts",
+		"lint": "biome lint --write ./src ./scripts",
+		"check": "biome check --error-on-warnings ./src ./scripts",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@base-ui/react": "^1.9.0",
+		"@phosphor-icons/react": "^2.1.10",
+		"@tanstack/react-table": "^9.3.1",
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"sonner": "^2.0.8",
+		"tailwind-merge": "^3.7.0",
+		"tw-animate-css": "^1.4.0"
+	},
+	"peerDependencies": {
+		"react": "catalog:react",
+		"react-dom": "catalog:react",
+		"tailwindcss": "catalog:tailwind"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"@types/react": "catalog:react",
+		"@types/react-dom": "catalog:react",
+		"react": "catalog:react",
+		"react-dom": "catalog:react",
+		"tailwindcss": "catalog:tailwind",
+		"typescript": "catalog:typescript"
+	}
+}

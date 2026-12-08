@@ -1,0 +1,5 @@
+{
+	"extends": "@__SCOPE__/tsconfig/tsconfig.native.json",
+	"compilerOptions": { "types": ["bun"], "lib": ["DOM", "DOM.Iterable", "ES2022"] },
+	"include": ["src", "scripts", "./uniwind-types.d.ts"]
+}

@@ -1,0 +1,32 @@
+{
+	"name": "@__SCOPE__/storage",
+	"version": "0.1.0",
+	"private": true,
+	"description": "S3-compatible object storage: typed buckets over Bun's S3Client, presigned URLs, key conventions",
+	"type": "module",
+	"exports": {
+		"./bucket": "./src/bucket.ts",
+		"./files": "./src/files.bucket.ts",
+		"./keys": "./src/keys.pure.ts",
+		"./env": "./src/env.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test",
+		"test:integration": "RUN_INTEGRATION=1 bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/logger": "workspace:*",
+		"@__SCOPE__/types": "workspace:*",
+		"zod": "catalog:general"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

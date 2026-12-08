@@ -1,0 +1,40 @@
+{
+	"name": "@__SCOPE__/db",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Drizzle ORM + PostgreSQL: schema, services, migrations, seeds",
+	"type": "module",
+	"exports": {
+		"./pure": "./src/pure.ts",
+		"./server": "./src/server.ts",
+		"./schema": "./src/schema/index.ts",
+		"./migrate": "./scripts/migrate.ts"
+	},
+	"scripts": {
+		"generate": "bun --bun drizzle-kit generate",
+		"migrate": "bun run scripts/migrate.ts",
+		"studio": "bun --bun drizzle-kit studio",
+		"reset": "bun run scripts/reset.ts",
+		"seed:dev": "bun run src/seed/dev.ts",
+		"fmt": "biome format --write ./src ./scripts",
+		"lint": "biome lint --write ./src ./scripts",
+		"check": "biome check --error-on-warnings ./src ./scripts",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test",
+		"test:integration": "RUN_INTEGRATION=1 bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/types": "workspace:*",
+		"dotenv": "^18.0.10",
+		"drizzle-orm": "^0.45.4",
+		"postgres": "^4.1.0",
+		"zod": "catalog:general"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"drizzle-kit": "^0.31.11",
+		"typescript": "catalog:typescript"
+	}
+}

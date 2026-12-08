@@ -1,0 +1,18 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	"tasks": {
+		// Turbo's strict env mode drops every variable not listed here. A new variable in
+		// src/lib/env.ts must be added to this list AND to the root .env.example.
+		"dev": {
+			"persistent": true,
+			"cache": false,
+			"passThroughEnv": ["PORT", "LOG_LEVEL", "REDIS_URL"]
+		},
+		// `start` runs the app the way a platform does; it reads the same environment.
+		"start": {
+			"cache": false,
+			"passThroughEnv": ["PORT", "LOG_LEVEL", "REDIS_URL"]
+		}
+	}
+}

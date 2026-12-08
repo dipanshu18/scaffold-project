@@ -1,0 +1,18 @@
+{
+	"description": "packages/api-client — typed client (openapi-fetch + openapi-react-query) generated from the API's spec",
+	"requires": [
+		"api"
+	],
+	"agentsStack": "- **API client**: openapi-typescript + openapi-fetch + openapi-react-query, generated from the API spec (`packages/api-client`)",
+	"agentsTree": [
+		{
+			"path": "packages/api-client",
+			"comment": "@__SCOPE__/api-client — typed client generated from the API's OpenAPI spec (generated/ is committed)"
+		}
+	],
+	"rootPackage": {
+		"scripts": {
+			"api:generate": "bun run --filter @__SCOPE__/api openapi:dump && bun run --filter @__SCOPE__/api-client generate"
+		}
+	}
+}

@@ -1,0 +1,11 @@
+{
+	"description": "packages/logger — structured JSON-lines logger, the one module allowed to touch the console",
+	"requires": [],
+	"agentsStack": "- **Logging**: structured JSON lines (`packages/logger`)",
+	"agentsTree": [
+		{
+			"path": "packages/logger",
+			"comment": "@__SCOPE__/logger — structured JSON-lines logging; the only module that touches the console"
+		}
+	]
+}

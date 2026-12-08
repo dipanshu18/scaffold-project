@@ -1,0 +1,51 @@
+{
+	"description": "packages/realtime — typed Socket.IO over Bun's engine: event contract, room keys, optional Redis adapter, publisher for workers; mounted onto apps/api",
+	"requires": ["api", "redis", "logger"],
+	"presence": "packages/realtime/package.json",
+	"agentsStack": "- **Realtime**: Socket.IO on Bun's engine with a typed event contract and Redis fan-out (`packages/realtime`, mounted in `apps/api/src/realtime`)",
+	"agentsTree": [
+		{
+			"path": "packages/realtime",
+			"comment": "@__SCOPE__/realtime — Socket.IO contract + server; rooms, auth middleware, optional Redis adapter"
+		}
+	],
+	"agentsPatterns": "- **Realtime rooms are built in one place and filled from server-resolved identity.** `rooms.user`/`rooms.organization` are the only room constructors, and the handshake `authenticate` runs before `connection` and fails closed (the shipped API factory refuses every socket until the app wires its session lookup). The Redis adapter is attached whenever Redis is configured; without it a multi-replica deploy silently drops cross-replica events. Publishing from a process with no sockets goes through `createPublisher` and is best effort. Full notes: `packages/realtime/AGENTS.md`.\n",
+	"packageJson": {
+		"apps/api/package.json": {
+			"dependencies": {
+				"@__SCOPE__/realtime": "workspace:*",
+				"@__SCOPE__/redis": "workspace:*"
+			}
+		}
+	},
+	"inserts": [
+		{
+			"file": "apps/api/src/lib/serve.ts",
+			"marker": "// scaffold:serve-imports",
+			"text": "import { attachRealtime } from \"@/realtime\";"
+		},
+		{
+			"file": "apps/api/src/lib/serve.ts",
+			"marker": "// scaffold:serve-consts",
+			"text": "const realtime = attachRealtime(app);"
+		},
+		{
+			"file": "apps/api/src/lib/serve.ts",
+			"marker": "// scaffold:serve-overrides",
+			"text": "fetch: realtime.fetch,\nwebsocket: realtime.websocket,\nidleTimeout: realtime.idleTimeout,\nmaxRequestBodySize: realtime.maxRequestBodySize,"
+		},
+		{
+			"file": "apps/api/src/server.ts",
+			"marker": "// scaffold:server-imports",
+			"text": "import { closeRealtime } from \"@/realtime\";"
+		},
+		{
+			"file": "apps/api/src/server.ts",
+			"marker": "// scaffold:server-shutdown",
+			"text": "await closeRealtime();"
+		}
+	],
+	"next": [
+		"Wire `authenticate` in apps/api/src/realtime/index.ts to your session lookup — every socket is refused until then"
+	]
+}

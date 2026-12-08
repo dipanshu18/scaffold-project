@@ -1,0 +1,7 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	// `generated/` is machine output: committed, never hand-edited, never linted.
+	"files": { "includes": ["src/**/*", "scripts/**/*"] }
+}

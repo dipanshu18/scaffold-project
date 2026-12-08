@@ -1,0 +1,40 @@
+name: Setup
+description: Set up Bun, restore the turbo cache when asked, and install dependencies with a frozen lockfile
+
+inputs:
+  turbo-cache-scope:
+    description: >-
+      Namespace for the .turbo cache; leave unset to skip caching turbo entirely.
+      Only a job running a turbo task with caching ENABLED should set this. Today
+      that is `typecheck` alone — every other task in turbo.jsonc is `cache: false`,
+      so their .turbo is empty and storing it on each commit just burns the repo's
+      Actions cache budget and evicts the entries that do matter.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Must equal root package.json `packageManager` — scripts/lint-gates.contract.test.ts
+    # fails the build when the two drift.
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: __BUN_VERSION__
+
+    # Keyed on the SHA, not on bun.lock. actions/cache only writes in its post step
+    # when the primary key MISSED, so a lockfile-keyed key saves once and then never
+    # again. A per-commit key always misses, so it always saves, and restore-keys
+    # still falls back to the newest prior cache in this scope.
+    - name: Restore Turbo cache
+      if: inputs.turbo-cache-scope != ''
+      uses: actions/cache@v4
+      with:
+        path: .turbo
+        key: ${{ runner.os }}-turbo-${{ inputs.turbo-cache-scope }}-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-turbo-${{ inputs.turbo-cache-scope }}-
+
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile

@@ -1,0 +1,19 @@
+{
+	"description": "assets/brand + scripts/generate-icons.ts — one SVG brand mark, every favicon and app icon emitted from it; a brand-assets skill for the workflow",
+	"requires": [],
+	"presence": "assets/brand/logo.svg",
+	"rootPackage": {
+		"scripts": {
+			"assets:icons": "bun scripts/generate-icons.ts"
+		},
+		"devDependencies": {
+			"png-to-ico": "^3.0.0",
+			"sharp": "^0.35.0"
+		}
+	},
+	"agentsStack": "- **Brand assets**: one SVG mark → favicons and app icons (`bun run assets:icons`)",
+	"agentsPatterns": "- **One brand source.** `assets/brand/logo.svg` is the only place the mark lives; `bun run assets:icons` emits the favicon set (SVG, multi-resolution ICO, 16/32, apple-touch 180, PWA 192/512) into a chosen public folder. Never hand-export an icon — it drifts silently from the logo. The mark must stay readable at 16px and inside the centre 80% for masked app icons. Full workflow: `.agents/skills/brand-assets/SKILL.md`.\n",
+	"next": [
+		"Replace `assets/brand/logo.svg`, then `bun run assets:icons --out <app>/public`"
+	]
+}

@@ -1,0 +1,16 @@
+# Docker build context for the service images (apps/*/Dockerfile, built from the repo
+# root). Each image ships one compiled binary, so nothing here is needed in the final
+# image: the build stage runs its own `bun install`, and a host node_modules (with
+# host-native addons) would only bloat the context and could shadow it.
+**/node_modules
+**/.output
+**/.turbo
+**/dist
+**/coverage
+**/*.tsbuildinfo
+test-artifacts
+.git
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log

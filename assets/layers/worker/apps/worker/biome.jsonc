@@ -1,0 +1,9 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*"] },
+	// A `console.log` on a job path is how a customer's data reaches the deploy log.
+	// Log through `createLogger` and keep the context to ids, counts and codes.
+	"linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+}

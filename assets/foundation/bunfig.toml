@@ -1,0 +1,15 @@
+[install]
+# Supply-chain gate: only install package versions published at least 3 days ago.
+# Most malicious releases are pulled within hours, so a short quarantine removes the
+# bulk of that risk for free. Versions stay locked in bun.lock either way.
+minimumReleaseAge = 259200
+# Exempt a package ONLY with a dated reason (a security release younger than the
+# gate, a dependency that ships daily) and remove the entry once it is old enough.
+minimumReleaseAgeExcludes = []
+
+[run]
+# Bun everywhere: a CLI whose shebang says `node` runs on Bun instead. This file is
+# only read from the directory a command runs in, so it covers root scripts; package
+# scripts (run by turbo from each package folder) say `bun --bun <cli>` explicitly —
+# scripts/bun-only.contract.test.ts holds both to it.
+bun = true

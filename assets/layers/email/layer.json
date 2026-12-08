@@ -1,0 +1,29 @@
+{
+	"description": "packages/email — React Email templates and the Mailer: Resend in a deployed environment, a console transport locally, a memory transport in tests",
+	"requires": ["logger"],
+	"envExample": "\n# ── Email (packages/email) ──────────────────────────────────────────────────\n# Deployed sends through Resend; locally a missing key prints the message to the log.\nRESEND_API_KEY=\nEMAIL_FROM=no-reply@example.com\n# production | staging | development. Anything but production marks the subject prefix.\nDEPLOYMENT_ENVIRONMENT=development\n",
+	"rootPackage": {
+		"workspaces": {
+			"catalogs": {
+				"react": {
+					"@types/react": "^19.3.0",
+					"@types/react-dom": "^19.3.0",
+					"react": "19.3.1",
+					"react-dom": "19.3.1"
+				}
+			}
+		}
+	},
+	"agentsStack": "- **Email**: React Email templates, Resend in deploys, console locally (`packages/email`)",
+	"agentsTree": [
+		{
+			"path": "packages/email",
+			"comment": "@__SCOPE__/email — React Email templates + Mailer; console locally, Resend deployed"
+		}
+	],
+	"agentsPatterns": "- **Email fails closed and is marked by environment.** `createTransport` picks Resend when a key exists, the console transport only in a local environment, and a BOOT error deployed without a key — a silent console fallback would put live sign-in codes in a deploy's logs. Every non-production subject is prefixed `[STAGING]`/`[DEV]` at SEND time. The transport throws; the mailer returns `err(EMAIL_SEND_FAILED)` with the provider reason in `detail`, and logs counts, never recipients or subjects. Full notes: `packages/email/AGENTS.md`.\n",
+	"next": [
+		"Set `EMAIL_FROM`; leave `RESEND_API_KEY` empty locally to read mail in the log",
+		"`DEPLOYMENT_ENVIRONMENT` must be `production` for unmarked subjects"
+	]
+}

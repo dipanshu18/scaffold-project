@@ -1,0 +1,14 @@
+{
+	"description": "apps/api — Elysia + Bun HTTP API with OpenAPI, the unified error contract, env validation and an example feature module",
+	"requires": [
+		"logger"
+	],
+	"envExample": "\n# ── API (apps/api) ──────────────────────────────────────────────────────────\n# The API listens on PORT when a platform sets it, else on this project's derived port (__API_PORT__).\n# Comma-separated browser origins allowed to call the API with credentials.\nCORS_ORIGINS=http://localhost:__WEB_PORT__\nLOG_LEVEL=info\n",
+	"agentsStack": "- **API**: Elysia on Bun, OpenAPI via `@elysiajs/openapi`, compiled to one binary (`apps/api`)",
+	"agentsTree": [
+		{
+			"path": "apps/api",
+			"comment": "@__SCOPE__/api — Elysia + Bun HTTP API (/api/v1, OpenAPI); compiles to one binary"
+		}
+	]
+}

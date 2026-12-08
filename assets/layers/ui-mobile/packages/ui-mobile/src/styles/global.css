@@ -1,0 +1,14 @@
+/*
+ * The package stylesheet. The app imports it ONCE, at the root layout:
+ *
+ *   import "@scope/ui-mobile/styles.css";
+ *
+ * `@source` tells Tailwind to scan this package's components for class names, wherever
+ * the app lives. Without it every class used only here is tree-shaken away and the
+ * components render unstyled.
+ */
+@import "tailwindcss";
+@import "uniwind";
+@import "./theme.css";
+
+@source "../";
