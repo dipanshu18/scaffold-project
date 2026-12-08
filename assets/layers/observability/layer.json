@@ -1,0 +1,10 @@
+{
+	"description": "OpenTelemetry guidance: the observability skill — OTLP traces/logs/metrics for the Bun + Elysia API, worker and TanStack Start SSR, the Bun instrumentation traps, conventions and alerts-as-code",
+	"requires": [],
+	"presence": ".agents/skills/observability/SKILL.md",
+	"agentsPatterns": "- **Telemetry follows `.agents/skills/observability/SKILL.md`.** `packages/otel` exports `startTelemetry(config)` and reads no env; each app's `src/instrument.ts` passes its validated env and is imported as line 1 of the entry. Off when no `OTEL_EXPORTER_OTLP_ENDPOINT` or under test. On Bun, auto-instrumentation can't see `Bun.serve`, native `fetch` or `bun:sql`: SERVER spans come from `@elysiajs/opentelemetry` registered FIRST inside `createApp()`, CLIENT spans from `instrumentedFetch`, DB metrics from `withDbMetrics`. Logs ship through the logger's `setLogSink` (never `console.*`), metric routes are templates, recorders never throw.\n",
+	"next": [
+		"Create packages/otel (startTelemetry, resource.pure, log sink, instrumentedFetch, withDbMetrics) following the observability skill",
+		"Add OTEL_EXPORTER_OTLP_ENDPOINT / OTEL_EXPORTER_OTLP_HEADERS / APP_VERSION to the env registry; keep the headers in the secret store"
+	]
+}

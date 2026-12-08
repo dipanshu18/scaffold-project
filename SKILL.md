@@ -42,6 +42,7 @@ GitHub Actions with one aggregate gate, PR/commit rules, root + per-workspace AG
 | `phone` | Parse free text against a region, store E.164, format for display (libphonenumber-js) | — |
 | `brand-assets` | One SVG brand mark → favicons and app icons, plus the workflow skill | — |
 | `figma` | Project-scope Figma MCP config + the `figma-mcp` skill | — |
+| `observability` | OpenTelemetry guidance: the `observability` skill (OTLP traces/logs/metrics on Bun + Elysia + TanStack Start, the Bun instrumentation traps, alerts as code) | — |
 | `posthog` | PostHog analytics for the TanStack Start web app: the `posthog-tanstack-start` skill (PostHog's own integration workflow) | — |
 
 **References** (written guidance, not copied files):
@@ -74,6 +75,7 @@ the request, then ask only what you cannot, in one round.
 | caching, rate limits, sessions | add `cache` |
 | anything with a brand | add `brand-assets`; `figma` if a designer hands over frames |
 | product analytics on the web app | add `posthog`, then run its skill in `apps/web` |
+| tracing, metrics or log shipping | add `observability`; follow its skill to build `packages/otel` |
 
 Do not build layers nobody asked for: `--add` exists. If the user's stack differs
 (another ORM, another HTTP framework), keep the foundation and the principles, build that

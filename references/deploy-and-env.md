@@ -58,7 +58,7 @@ if (process.argv[2] === "migrate") {
 }
 ```
 
-`server.ts`: tracing import first → validate env (throw on a bad deploy) → build the
+`server.ts`: tracing import first (`./instrument`, which validates env for the SDK — see the `observability` layer's skill) → validate env (throw on a bad deploy) → build the
 app → listen → register SIGTERM. Shutdown stops accepting, drains in-flight work under a
 timeout shorter than the platform's SIGTERM→SIGKILL grace, closes sockets/queues/DB in
 reverse order of opening, and is idempotent (a second signal does nothing).
