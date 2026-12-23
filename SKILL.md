@@ -1,6 +1,6 @@
 ---
 name: scaffold-project
-description: Scaffolds a new TypeScript project (or adds a layer to one) as a Bun + Turborepo monorepo with production-grade conventions already wired in — Biome lint gates that fail on warnings, git hooks, a CI pipeline with a single aggregate gate, strict TypeScript, Result-based error handling, pure-logic extraction, contract tests, colocated tests, agent docs (AGENTS.md / CLAUDE.md), and verified templates for an Elysia API, a generated typed API client, a Drizzle/Postgres database package, structured logging, BullMQ queues + an internal worker, Redis + cache-aside, Socket.IO realtime, S3-compatible object storage, React Email, web and mobile component libraries, display formatting, phone numbers and brand assets, plus written guidance for web (TanStack Start), mobile (Expo), external SDKs, AI workflows and deployment. Use this whenever the user wants to start, bootstrap, set up, initialise or scaffold a new app, service, monorepo, backend, API, SaaS or side project; asks for a project template, boilerplate or starter with best practices, guardrails, architecture or folder structure; or wants to add an API, database, worker, web app or mobile app to a repo that follows these conventions — even if they never say "scaffold".
+description: Scaffolds a new TypeScript project (or adds a layer to one) as a Bun + Turborepo monorepo with production-grade conventions already wired in — Biome lint gates that fail on warnings, git hooks, a CI pipeline with a single aggregate gate, strict TypeScript, Result-based error handling, pure-logic extraction, contract tests, colocated tests, agent docs (AGENTS.md / CLAUDE.md), and verified templates for an Elysia API, a generated typed API client, a Drizzle/Postgres database package, structured logging, BullMQ queues + an internal worker, Redis + cache-aside, Socket.IO realtime, S3-compatible object storage, React Email, SMS and voice calls through Twilio (opt-outs, signed webhooks, a non-production test-number gate), web and mobile component libraries, display formatting, phone numbers and brand assets, plus written guidance for web (TanStack Start), mobile (Expo), external SDKs, AI workflows and deployment. Use this whenever the user wants to start, bootstrap, set up, initialise or scaffold a new app, service, monorepo, backend, API, SaaS or side project; asks for a project template, boilerplate or starter with best practices, guardrails, architecture or folder structure; or wants to add an API, database, worker, web app or mobile app to a repo that follows these conventions — even if they never say "scaffold".
 ---
 
 # Scaffold a project
@@ -36,6 +36,7 @@ GitHub Actions with one aggregate gate, PR/commit rules, root + per-workspace AG
 | `realtime` | Socket.IO on Bun's engine: typed events, room keys, optional Redis adapter, publisher for workers; mounted onto `apps/api` | `api`, `redis`, `logger` |
 | `storage` | S3-compatible objects over Bun's `S3Client`: derived keys, presigned URLs, tenant/record scopes, local MinIO | `logger` |
 | `email` | React Email templates + Mailer: Resend deployed, console locally, memory in tests | `logger` |
+| `telephony` | Texts and calls: Twilio deployed, console locally, memory in tests; opt-outs (STOP/START), test-number gate outside production, signed webhooks for inbound texts, calls and delivery status, escaped TwiML | `api`, `phone`, `logger` |
 | `ui` | Web component library: Base UI primitives, Tailwind v4 tokens, cva variants, one subpath export per component, conventions contract test, the `ui-taste` skill | — |
 | `ui-mobile` | React Native kit: Screen frame, Text, Button, Card, Spinner over uniwind tokens, generated exports map, conventions contract, the `mobile-ui` skill | — |
 | `format` | Framework-free display formatting: relative time, day labels, clock times, zone-safe day/week windows | — |
@@ -72,6 +73,7 @@ the request, then ask only what you cannot, in one round.
 | a web app on top of that API | add `ui`; follow `references/web-app.md` |
 | a mobile app | add `ui-mobile,format,phone`; follow `references/mobile.md` |
 | live updates / notifications | add `realtime` |
+| texting, SMS codes, phone calls, IVR | add `telephony` |
 | caching, rate limits, sessions | add `cache` |
 | anything with a brand | add `brand-assets`; `figma` if a designer hands over frames |
 | product analytics on the web app | add `posthog`, then run its skill in `apps/web` |
@@ -142,6 +144,11 @@ Templates fail closed rather than guess at your product:
   `WORKER_DEFS` entry per queue (concurrency justified in a comment).
 - **`email`** needs `EMAIL_FROM`; leave `RESEND_API_KEY` empty locally to read mail in
   the log. Set `DEPLOYMENT_ENVIRONMENT` so non-production subjects are marked.
+- **`telephony`** prints texts and calls locally; set both Twilio credentials and
+  `TWILIO_FROM_NUMBER` to send for real (outside production only
+  `TELEPHONY_TEST_NUMBERS` are reached). Webhooks are refused until
+  `TWILIO_AUTH_TOKEN` and `TELEPHONY_WEBHOOK_BASE_URL` are set. Its opt-out store is a
+  memory stand-in that refuses to deploy: back it with a durable table first.
 - **`storage`** needs the `S3_*` variables; the local MinIO healthcheck creates the
   `files` bucket.
 - **`ui-mobile`** needs uniwind wired in the Expo app (Metro + Babel + the types reference) and `@<scope>/ui-mobile/styles.css` imported once in the root layout.
@@ -173,7 +180,7 @@ why, and what must never be "fixed").
 
 Tell the user what was created, which layers came from templates and which were written
 from references, the exact verification you ran and its result, and what is deliberately
-not wired yet (auth, deploy target, secret manager, realtime handshake) with the reference
+not wired yet (auth, deploy target, secret manager, realtime handshake, durable opt-out store) with the reference
 that covers it. Do not commit or push unless asked; if asked, follow the repo's own
 `.agents/rules/git-commits-and-prs.md`.
 

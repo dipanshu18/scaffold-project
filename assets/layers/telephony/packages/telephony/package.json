@@ -1,0 +1,37 @@
+{
+	"name": "@__SCOPE__/telephony",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Text messages and voice calls: Twilio in deployed environments, a console transport locally, opt-outs, delivery gates, webhook verification and TwiML",
+	"type": "module",
+	"exports": {
+		"./messenger": "./src/messenger.ts",
+		"./transport": "./src/transport.ts",
+		"./refusal": "./src/refusal.ts",
+		"./opt-outs": "./src/opt-outs.ts",
+		"./keywords": "./src/keywords.pure.ts",
+		"./twiml": "./src/twiml.pure.ts",
+		"./webhooks": "./src/webhooks.pure.ts",
+		"./signature": "./src/twilio-signature.ts",
+		"./transports/memory": "./src/transports/memory.ts"
+	},
+	"scripts": {
+		"fmt": "biome format --write ./src",
+		"lint": "biome lint --write ./src",
+		"check": "biome check --error-on-warnings ./src",
+		"typecheck": "bun --bun tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@__SCOPE__/logger": "workspace:*",
+		"@__SCOPE__/phone": "workspace:*",
+		"@__SCOPE__/types": "workspace:*",
+		"zod": "catalog:general"
+	},
+	"devDependencies": {
+		"@__SCOPE__/tsconfig": "workspace:*",
+		"@biomejs/biome": "catalog:general",
+		"@types/bun": "catalog:types",
+		"typescript": "catalog:typescript"
+	}
+}

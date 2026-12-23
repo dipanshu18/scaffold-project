@@ -1,0 +1,54 @@
+{
+	"description": "packages/telephony + Twilio webhooks in apps/api — texts and calls through Twilio (console locally, memory in tests), opt-outs, a non-production test-number gate, signed-webhook verification and TwiML",
+	"requires": ["api", "phone", "logger"],
+	"presence": "packages/telephony/package.json",
+	"envExample": "\n# ── Telephony (packages/telephony) ──────────────────────────────────────────\n# Leave the Twilio credentials empty locally: texts and calls are printed to the log.\n# Set both (never just one) to send for real; outside production only TELEPHONY_TEST_NUMBERS are reached.\nTWILIO_ACCOUNT_SID=\nTWILIO_AUTH_TOKEN=\n# The sending number, E.164 (+14155550100).\nTWILIO_FROM_NUMBER=\n# Comma-separated E.164 numbers a non-production environment may text or call.\nTELEPHONY_TEST_NUMBERS=\n# The PUBLIC origin Twilio calls (an ngrok/cloudflared url locally). Webhooks are refused without it.\nTELEPHONY_WEBHOOK_BASE_URL=\n",
+	"agentsStack": "- **Telephony**: texts and calls through Twilio's REST API, signed webhooks, opt-outs (`packages/telephony`; webhooks in `apps/api/src/modules/v1/telephony`)",
+	"agentsTree": [
+		{
+			"path": "packages/telephony",
+			"comment": "@__SCOPE__/telephony — messenger, Twilio/console/memory transports, opt-outs, keywords, webhook signatures, TwiML"
+		}
+	],
+	"agentsPatterns": "- **Every text and call goes through the messenger.** `getMessenger()` (apps/api) normalises the number to E.164, skips opted-out numbers, lets a real transport reach ONLY `TELEPHONY_TEST_NUMBERS` outside production, marks non-production bodies `[STAGING]`/`[DEV]`, and logs sids and counts — never a number or a body. A skip is a success, so a job does not retry it. Twilio creates are never retried by the transport (a lost response would text twice); the caller owns retry.\n- **A webhook is verified before it is read.** `X-Twilio-Signature` is checked against `TELEPHONY_WEBHOOK_BASE_URL` + the request path (the internal `request.url` never matches behind a proxy); without the token and base url every webhook is a 403. STOP/START replies update the opt-out store; a failed save is a 500, because a lost STOP is a compliance failure. TwiML is built only by `@__SCOPE__/telephony/twiml`, which escapes everything. There is no unauthenticated \"send a text\" route — it would be a toll-fraud relay. Full notes: `packages/telephony/AGENTS.md`.\n",
+	"packageJson": {
+		"apps/api/package.json": {
+			"dependencies": {
+				"@__SCOPE__/phone": "workspace:*",
+				"@__SCOPE__/telephony": "workspace:*"
+			}
+		}
+	},
+	"inserts": [
+		{
+			"file": "apps/api/src/modules/v1/v1.module.ts",
+			"marker": "// scaffold:v1-imports",
+			"text": "import { telephonyModule } from \"@/modules/v1/telephony/telephony.module\";"
+		},
+		{
+			"file": "apps/api/src/modules/v1/v1.module.ts",
+			"marker": "// scaffold:v1-modules",
+			"text": ".use(telephonyModule)"
+		},
+		{
+			"file": "apps/api/src/lib/env.ts",
+			"marker": "// scaffold:env-schema",
+			"text": "TWILIO_ACCOUNT_SID: optionalString,\nTWILIO_AUTH_TOKEN: optionalString,\n/** The sending number, E.164. */\nTWILIO_FROM_NUMBER: optionalString,\n/** Comma-separated E.164 numbers a non-production environment may reach. */\nTELEPHONY_TEST_NUMBERS: optionalString,\n/** The public origin Twilio calls; webhook signatures are checked against it. */\nTELEPHONY_WEBHOOK_BASE_URL: optionalString,"
+		},
+		{
+			"file": "apps/api/src/lib/env.ts",
+			"marker": "// scaffold:env-required-in-deploy",
+			"text": "\"TWILIO_ACCOUNT_SID\",\n\"TWILIO_AUTH_TOKEN\",\n\"TWILIO_FROM_NUMBER\",\n\"TELEPHONY_WEBHOOK_BASE_URL\","
+		},
+		{
+			"file": "apps/api/turbo.jsonc",
+			"marker": "// scaffold:env-passthrough",
+			"text": "\"TWILIO_ACCOUNT_SID\",\n\"TWILIO_AUTH_TOKEN\",\n\"TWILIO_FROM_NUMBER\",\n\"TELEPHONY_TEST_NUMBERS\",\n\"TELEPHONY_WEBHOOK_BASE_URL\","
+		}
+	],
+	"next": [
+		"Replace the memory opt-out store in `apps/api/src/modules/v1/telephony/services/telephony.runtime.ts` with a durable one before deploying — it refuses to run in a deploy",
+		"Locally, texts print to the log; to receive webhooks, expose the API (ngrok/cloudflared), set `TELEPHONY_WEBHOOK_BASE_URL` and the Twilio credentials, and point the number at `/api/v1/telephony/twilio/sms` and `/voice`",
+		"Replace `INBOUND_CALL_GREETING` with the product's call flow, and route `message` replies to whoever reads them"
+	]
+}

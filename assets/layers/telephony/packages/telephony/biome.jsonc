@@ -1,0 +1,10 @@
+{
+	"$schema": "https://biomejs.dev/schemas/__V_BIOME__/schema.json",
+	"extends": "//",
+	"root": false,
+	"files": { "includes": ["src/**/*"] },
+	// A text can carry a sign-in code and a phone number is personal data. Everything this
+	// package says goes through @__SCOPE__/logger, and only the console transport — which
+	// refuses to exist outside a local environment — ever logs a number or a body.
+	"linter": { "rules": { "suspicious": { "noConsole": "error" } } }
+}
